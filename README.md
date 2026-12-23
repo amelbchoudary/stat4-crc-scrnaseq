@@ -55,7 +55,7 @@ single-cell test and per-mouse pseudobulk — feeding gene ontology enrichment
 and the differential abundance analysis.
 
 That method is unchanged in the rebuild. What changed is the code underneath
-it: see [what I changed since the defence](#what-i-changed-since-the-defence).
+it, which is documented in [NOTES.md](NOTES.md).
 
 ## What I found
 
@@ -160,9 +160,9 @@ and checks that they come back called correctly while the other 798 do not.
 ## Data
 
 The input object (`data/raw/Scium-CD45-v1_Seurat.rds`) is **not** in this
-repository. It belongs to Professor Sciumè's
-laboratory, and is not mine to redistribute. `scripts/01_qc_cluster.R` stops
-with an explanatory error when the file is absent.
+repository. It belongs to Professor Sciumè's laboratory and is not mine to
+redistribute. `scripts/01_qc_cluster.R` stops with an explanatory error when
+the file is absent.
 
 ## Limitations
 
@@ -190,8 +190,6 @@ or functionally.
 
 **Mouse model.** AOM/DSS colitis-associated cancer is not sporadic human
 colorectal cancer.
-
-
 
 ## Credits
 
