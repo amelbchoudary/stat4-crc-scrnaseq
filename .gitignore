@@ -1,0 +1,35 @@
+# Experimental data is never committed. It is not mine to redistribute;
+# see README, "Data".
+data/raw/*
+data/processed/*
+!data/raw/.gitkeep
+!data/processed/.gitkeep
+*.rds
+*.Rds
+*.h5ad
+*.h5Seurat
+*.h5mu
+*.loom
+
+# Intermediate objects. Figures and tables are small enough to keep, but the
+# Seurat objects between steps are not.
+results/objects/
+
+# R
+.Rhistory
+.RData
+.Rproj.user/
+.Rapp.history
+*.Rproj
+
+# Python, if a notebook ever lands here
+__pycache__/
+.ipynb_checkpoints/
+
+# Environment
+.Renviron
+.env
+
+# OS
+.DS_Store
+Thumbs.db

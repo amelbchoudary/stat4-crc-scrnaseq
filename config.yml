@@ -1,0 +1,76 @@
+# All analysis parameters live here, so no script contains a hard-coded
+# threshold. Changing a number here changes it everywhere.
+
+seed: 42
+
+data:
+  # Not committed. See README, "Data".
+  seurat_rds: data/raw/Scium-CD45-v1_Seurat.rds
+
+sample_tags:
+  # Sample tag -> genotype. The six tags that were used; every other tag
+  # (07-12) and the Multiplet / Undetermined calls are dropped.
+  SampleTag01_mm: WT
+  SampleTag02_mm: WT
+  SampleTag03_mm: WT
+  SampleTag04_mm: KO
+  SampleTag05_mm: KO
+  SampleTag06_mm: KO
+
+qc:
+  mito_pattern: "^mt-"
+  max_percent_mt: 8
+  min_features: 200
+  max_features: 4000
+
+clustering:
+  n_variable_features: 2000
+  n_pcs: 20
+  resolution: 0.5
+  # Harmony corrects for this variable before neighbours/clusters.
+  batch_var: Genotype
+
+annotation:
+  # Cluster id -> label, keyed by id. Keying by id (rather than relying on a
+  # vector being in the right order) is deliberate: see NOTES.md.
+  labels:
+    "0": Ifit3_neu
+    "1": B cells
+    "2": Ngp_neu
+    "3": NK
+    "4": CD4+ T
+    "5": Ltf_neu
+    "6": CD8+ T
+    "7": Clec4eMono
+    "8": Spp1_neu
+    "9": Ccl4_neu
+    "10": Cstb_neu
+    "11": ILC1
+    "12": pDC
+    "13": mast cell
+    "14": Inf-monos
+    "15": Ccr3_eosin
+    "16": CD4 rest
+  # The six neutrophil states, analysed as a group in several steps.
+  neutrophil_clusters:
+    - Ifit3_neu
+    - Ngp_neu
+    - Ltf_neu
+    - Spp1_neu
+    - Ccl4_neu
+    - Cstb_neu
+
+de:
+  # A gene counts as changed only if it passes in BOTH the single-cell test
+  # and the per-mouse pseudobulk test.
+  logfc_threshold: 0.25
+  padj_threshold: 0.05
+  # Comparison is always KO vs WT: positive log2FC = higher in KO.
+  ident_1: KO
+  ident_2: WT
+
+go:
+  ontology: BP
+  padj_threshold: 0.05
+  min_gs_size: 10
+  max_gs_size: 500
