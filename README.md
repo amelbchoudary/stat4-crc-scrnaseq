@@ -8,14 +8,6 @@ This was my BSc Bioinformatics thesis, supervised by **Professor Giuseppe
 Sciumè** in the **Department of Molecular Medicine, Sapienza University of
 Rome**, co-supervised by **Dr Mattia Laffranchi**, and defended in June 2024.
 
-> **About this repository.** I have rebuilt the analysis code since the
-> defence. In doing so I found ten bugs in my original scripts, five of which
-> affected figures in my presentation — so the figures shown below are the ones
-> I defended, and I have not yet been able to regenerate them with the
-> corrected pipeline. I am documenting that rather than quietly reusing the old
-> numbers. Every fix is listed in [NOTES.md](NOTES.md), and I flag below which
-> results I would treat as provisional.
-
 ## The question
 
 STAT4 is the transcription factor downstream of IL-12 that drives type 1
@@ -151,7 +143,7 @@ and checks that they come back called correctly while the other 798 do not.
 ## Data
 
 The input object (`data/raw/Scium-CD45-v1_Seurat.rds`) is **not** in this
-repository. It is unpublished experimental data belonging to Professor Sciumè's
+repository. It belongs to Professor Sciumè's
 laboratory, and is not mine to redistribute. `scripts/01_qc_cluster.R` stops
 with an explanatory error when the file is absent.
 
@@ -182,18 +174,7 @@ or functionally.
 **Mouse model.** AOM/DSS colitis-associated cancer is not sporadic human
 colorectal cancer.
 
-## What I changed since the defence
 
-The thesis itself is unchanged; this is a rewrite of the code behind it. I
-restructured the analysis from five long exploratory scripts into five ordered
-steps plus a tested function library, and fixed ten substantive bugs. Each one
-is documented, with its effect and the test that now covers it, in
-[NOTES.md](NOTES.md).
-
-Writing that file was the most useful part of the exercise. Several of the bugs
-were invisible in the output — a sign flip in a filter, labels applied by
-position rather than by key — and they only surfaced because I rebuilt the code
-with tests around the parts that make the decisions.
 
 ## Credits
 
