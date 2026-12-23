@@ -41,6 +41,22 @@ Three mice per genotype is the fact that constrains every conclusion here. It
 is enough to find large, consistent differences and not enough to rule small
 ones out.
 
+## Methods
+
+![Flowchart of the analysis: samples from 3 WT and 3 STAT4 KO mice are merged into one Seurat object, passed through quality control with PercentageFeatureSet, normalised and reduced with SCTransform, RunPCA and RunUMAP, integrated with RunHarmony on genotype, clustered with FindNeighbors and FindClusters, then taken into differential expression by both the classical single-cell approach and pseudobulk, gene ontology, and differential abundance analysis](docs/images/analysis_workflow.png)
+
+*My analysis workflow, as presented at the defence.*
+
+The six mice are merged into a single Seurat object, filtered on
+mitochondrial content and gene count, normalised with SCTransform, and
+integrated with Harmony on genotype before clustering. Downstream, each
+cluster goes into differential expression by two routes — the classical
+single-cell test and per-mouse pseudobulk — feeding gene ontology enrichment
+and the differential abundance analysis.
+
+That method is unchanged in the rebuild. What changed is the code underneath
+it: see [what I changed since the defence](#what-i-changed-since-the-defence).
+
 ## What I found
 
 *The two figures below are from my thesis defence, June 2024. They predate the
@@ -73,12 +89,13 @@ nothing. The qualitative direction above rests on the genes confirmed by both
 the single-cell and pseudobulk tests, which is the most robust part of the
 original analysis, but I would not quote the numbers until I have rerun them.
 
-## Pipeline
+## How the code is organised
 
 ![Five ordered steps: QC and clustering, annotation, abundance, differential expression, and enrichment; parameters live in config.yml, shared functions in R/, and 80 assertions in tests/](docs/images/pipeline.png)
 
-Each script reads the previous step's object and writes its own outputs, so any
-step can be re-run alone.
+The same method as above, rebuilt as five ordered scripts. Each reads the
+previous step's object and writes its own outputs, so any step can be re-run
+alone.
 
 | Script | What it does |
 | --- | --- |
