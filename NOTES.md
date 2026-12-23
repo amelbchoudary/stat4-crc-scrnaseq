@@ -1,12 +1,12 @@
 # What changed from the original analysis
 
-The 2024 analysis lived in five long scripts (`project_singlecell.R`, `DET.R`,
+My 2024 analysis lived in five long scripts (`project_singlecell.R`, `DET.R`,
 `GO_after_DE.R`, `ANOVA.R`, `anovaR.Rmd`) written as a working scratchpad: run
 interactively, out of order, with blocks copied per cell type. That is a normal
 way to do exploratory analysis and a bad way to leave it.
 
-This file lists every substantive bug found when rewriting it, what it does,
-and where it is fixed. Ten are listed; five of them reach figures in the final
+This file lists every substantive bug I found when rewriting it, what it does,
+and where it is fixed. Ten are listed; five of them reach figures in my thesis
 presentation.
 
 Each is covered by a regression test, so it cannot quietly return.
@@ -258,12 +258,12 @@ cluster label survives a round trip".
   (`module_data - Sheet1.csv`) that is not in this repository. `03_abundance.R`
   skips that section when the score columns are absent.
 
-## Open question for the lab
+## What still needs doing
 
-Several results in the thesis depend on the lists affected by 1, 2, 3 and 9.
-Before any of this is published or reused, the pipeline needs rerunning on the
-original object and the affected figures regenerating. The qualitative
-headline — that STAT4 loss in innate lymphocytes changes neutrophil state —
-rests on the pseudobulk-confirmed genes, which are the most robust part of the
-original analysis, but the specific gene counts and p-values should not be
-quoted until they are recomputed.
+Several results in my thesis depend on the lists affected by 1, 2, 3 and 9.
+Before any of this is published or reused, I need to rerun the pipeline on the
+original object and regenerate the affected figures. The qualitative headline —
+that STAT4 loss in innate lymphocytes changes neutrophil state — rests on the
+genes confirmed by both the single-cell and pseudobulk tests, which is the most
+robust part of the original analysis, but the specific gene counts and p-values
+should not be quoted until they are recomputed.

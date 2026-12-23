@@ -4,29 +4,34 @@ Single-cell RNA-seq of tumour-infiltrating immune cells from STAT4 knockout and
 wild-type mice, in a chemically induced model of colitis-associated colorectal
 cancer.
 
-> **Status.** This repository is a rewrite of the analysis code from my BSc
-> Bioinformatics thesis (Sapienza University of Rome, 2024). The code runs and
-> is tested; **the results have not been regenerated**, because the raw object
-> is not currently available to me. Numbers and figures from the original
-> analysis are deliberately not reproduced here — several of them are affected
-> by bugs this rewrite fixes, and they need recomputing before they can be
-> shown. See [NOTES.md](NOTES.md).
+This was my BSc Bioinformatics thesis, supervised by **Professor Giuseppe
+Sciumè** in the **Department of Molecular Medicine, Sapienza University of
+Rome**, co-supervised by **Dr Mattia Laffranchi**, and defended in June 2024.
+
+> **About this repository.** I have rebuilt the analysis code since the
+> defence. In doing so I found ten bugs in my original scripts, five of which
+> affected figures in my presentation — so the figures shown below are the ones
+> I defended, and I have not yet been able to regenerate them with the
+> corrected pipeline. I am documenting that rather than quietly reusing the old
+> numbers. Every fix is listed in [NOTES.md](NOTES.md), and I flag below which
+> results I would treat as provisional.
 
 ## The question
 
 STAT4 is the transcription factor downstream of IL-12 that drives type 1
 immunity — it is what makes an NK cell or an ILC1 produce IFN-γ. Deleting it
-should blunt that response. The question is what that does to the rest of the
-tumour microenvironment:
+should blunt that response. What I wanted to know is what that does to the
+rest of the tumour microenvironment:
 
 > In a mouse model of colitis-associated colorectal cancer, how does loss of
 > STAT4 in innate lymphocytes change the composition and activation state of
 > tumour-infiltrating immune cells?
 
-The interesting part is indirect. STAT4 is deleted in the innate lymphocyte
-compartment, but the clearest transcriptional differences show up in
-**neutrophils** — cells in which nothing was deleted. Whatever is happening
-reaches them through the tumour environment rather than cell-intrinsically.
+The interesting part turned out to be indirect. STAT4 is deleted in the innate
+lymphocyte compartment, but the clearest transcriptional differences I found
+were in **neutrophils** — cells in which nothing was deleted. Whatever is
+happening reaches them through the tumour environment rather than
+cell-intrinsically.
 
 ## Design
 
@@ -40,9 +45,41 @@ reaches them through the tumour environment rather than cell-intrinsically.
 | **Platform** | Multiplexed single-cell RNA-seq, one sample tag per mouse |
 | **Replication** | The **mouse**, n = 3 per genotype — not the cell |
 
-Three mice per genotype is the fact that constrains every conclusion in this
-project. It is enough to find large, consistent differences and not enough to
-rule small ones out.
+Three mice per genotype is the fact that constrains every conclusion here. It
+is enough to find large, consistent differences and not enough to rule small
+ones out.
+
+## What I found
+
+*The two figures below are from my thesis defence, June 2024. They predate the
+corrections described in [NOTES.md](NOTES.md).*
+
+I resolved 17 immune populations, including six neutrophil states that I named
+after their top markers.
+
+![UMAP of all immune cells coloured by the 17 annotated clusters, including six neutrophil states, B cells, NK cells, ILC1, T cell subsets, monocytes, pDC, mast cells and eosinophils](docs/images/umap_clusters.png)
+
+The neutrophil compartment is where the genotypes differ most. In the
+`Cstb_neu` state, glycogen metabolism genes are higher in the knockout, while
+genes supporting leukocyte migration are lower:
+
+![Violin plots of four genes in the Cstb_neu neutrophil state, knockout versus wild-type: Pgm1 and Gys1 are higher in the knockout, Csf3r and Pik3cd are lower](docs/images/neutrophil_genes.png)
+
+**Pgm1** (phosphoglucomutase 1) and **Gys1** (glycogen synthase 1) are both
+essentially off in wild-type neutrophils and clearly expressed in the knockout
+— a shift toward glycogen metabolism of the kind described in
+tumour-reprogrammed neutrophils. **Csf3r** (the G-CSF receptor) and **Pik3cd**
+move the other way, alongside *Selplg* and *Il1b*, which is what pointed me to
+leukocyte migration pathways in the enrichment analysis.
+
+**What I would treat as provisional.** The specific gene counts, the GO
+enrichment and the differential abundance result all depend on code paths I
+have since corrected — in particular, my "downregulated" filter used a
+`< 0.25` cutoff where it should have been `< -0.25`, and my cluster proportion
+table contained structural zeros that biased the abundance test toward finding
+nothing. The qualitative direction above rests on the genes confirmed by both
+the single-cell and pseudobulk tests, which is the most robust part of the
+original analysis, but I would not quote the numbers until I have rerun them.
 
 ## Pipeline
 
@@ -65,28 +102,29 @@ parameters live in `config.yml`.
 ## Three decisions that shape the results
 
 **The mouse is the replicate, not the cell.** Cells from one mouse are not
-independent observations, so treating 80,000 cells as 80,000 data points gives
-p-values that describe sequencing depth rather than biology. Cluster
-proportions, module scores and the pseudobulk arm of the DE all aggregate to
+independent observations, so treating tens of thousands of cells as that many
+data points gives p-values describing sequencing depth rather than biology. My
+original ANOVA did exactly this and returned p-values down to 1e-304. Cluster
+proportions, module scores and the pseudobulk arm of the DE now aggregate to
 one value per mouse before testing. It costs an enormous amount of apparent
 significance, and that significance was never real.
 
 **A gene counts as changed only if two tests agree.** The single-cell Wilcoxon
-test is sensitive but anti-conservative for the reason above; the DESeq2 test
-on per-mouse pseudobulk respects the design but has little power with 3 vs 3.
-A gene is reported only if it passes both, with |log2FC| > 0.25 and
-BH-adjusted p < 0.05 in each. The resulting lists are short, which is the
-honest outcome of this design rather than a problem with it.
+test is sensitive but anti-conservative for the reason above; DESeq2 on
+per-mouse pseudobulk respects the design but has little power with 3 vs 3. I
+report a gene only if it passes both, with |log2FC| > 0.25 and BH-adjusted
+p < 0.05 in each. The resulting lists are short, which is the honest outcome of
+this design rather than a problem with it.
 
 **Direction is fixed everywhere.** Every comparison is KO vs WT, so a positive
-log2 fold change always means higher in the knockout. The original code
-compared in different directions in different places, which made "upregulated"
-mean opposite things in different parts of the same figure.
+log2 fold change always means higher in the knockout. My original code compared
+in different directions in different places, which made "upregulated" mean
+opposite things in different parts of the same figure.
 
 ## Running it
 
-Requires R ≥ 4.1. Package versions used for the test run are in
-`results/session_info.txt` after any script runs.
+Requires R ≥ 4.1. Package versions used for a run are written to
+`results/session_info.txt`.
 
 ```r
 # Packages
@@ -97,7 +135,7 @@ BiocManager::install(c("DESeq2", "glmGamPoi", "clusterProfiler", "enrichplot",
 ```
 
 ```bash
-# Tests — no data required, ~1 minute
+# Tests — no data required, about a minute
 Rscript tests/run_tests.R
 
 # Full pipeline, from the project root
@@ -105,21 +143,17 @@ bash scripts/run_all.sh
 ```
 
 The tests cover the functions that decide what counts as a changed gene, how
-cluster proportions are built, and how clusters are named — the three places
-the original analysis went wrong. `tests/test_pipeline_smoke.R` runs the whole
-DE path on a small simulated dataset with two genes planted at a known
-direction, and checks that they come back called correctly and that the other
-798 do not.
+cluster proportions are built, and how clusters are named — the three places my
+original analysis went wrong. `tests/test_pipeline_smoke.R` runs the whole DE
+path on a small simulated dataset with two genes planted at a known direction,
+and checks that they come back called correctly while the other 798 do not.
 
 ## Data
 
 The input object (`data/raw/Scium-CD45-v1_Seurat.rds`) is **not** in this
-repository. It is unpublished experimental data belonging to the Immunology and
-Immunopathology Laboratory at Sapienza University of Rome, and is not mine to
-redistribute. Anyone wanting to reproduce this should contact the lab.
-
-`scripts/01_qc_cluster.R` stops with an explanatory error when the file is
-absent.
+repository. It is unpublished experimental data belonging to Professor Sciumè's
+laboratory, and is not mine to redistribute. `scripts/01_qc_cluster.R` stops
+with an explanatory error when the file is absent.
 
 ## Limitations
 
@@ -128,14 +162,14 @@ A cluster proportion that does not differ significantly between genotypes has
 not been shown to be equal; it has been shown that 3 vs 3 cannot resolve it.
 
 **Clusters are defined once, across both genotypes.** Cells are clustered
-together and then split by genotype, so a cell state that exists only in the
+together and then split by genotype, so a cell state existing only in the
 knockout would be absorbed into an existing cluster rather than appearing as a
 new one.
 
-**Annotation is manual.** The labels are assigned from conserved markers, with
+**Annotation is manual.** I assigned labels from conserved markers, with
 SingleR as a cross-check rather than as the source. The six neutrophil states
-are named after their top marker (Ifit3, Ngp, Ltf, Spp1, Ccl4, Cstb), which is
-a description of what they express, not an established nomenclature.
+are named after their top marker (Ifit3, Ngp, Ltf, Spp1, Ccl4, Cstb), which
+describes what they express; it is not an established nomenclature.
 
 **Harmony is run on genotype.** This corrects for the variable of interest,
 which is deliberate — the comparison is within cell type, not between
@@ -148,22 +182,28 @@ or functionally.
 **Mouse model.** AOM/DSS colitis-associated cancer is not sporadic human
 colorectal cancer.
 
-## Relationship to the original thesis
+## What I changed since the defence
 
-The thesis itself (June 2024) is unchanged; this is a rewrite of the code
-behind it. The analysis has been restructured from five long exploratory
-scripts into five ordered steps plus a tested function library, and ten
-substantive bugs have been fixed — five of which affected figures in the final
-presentation. Each one is documented, with its effect, in
+The thesis itself is unchanged; this is a rewrite of the code behind it. I
+restructured the analysis from five long exploratory scripts into five ordered
+steps plus a tested function library, and fixed ten substantive bugs. Each one
+is documented, with its effect and the test that now covers it, in
 [NOTES.md](NOTES.md).
+
+Writing that file was the most useful part of the exercise. Several of the bugs
+were invisible in the output — a sign flip in a filter, labels applied by
+position rather than by key — and they only surfaced because I rebuilt the code
+with tests around the parts that make the decisions.
 
 ## Credits
 
-Thesis supervised by **Professor Giuseppe Sciumè**, co-supervised by
-**Dr Mattia Laffranchi**, Immunology and Immunopathology Laboratory, Sapienza
-University of Rome. The experimental work — mouse model, sorting, library
-preparation — was done by the laboratory; this repository covers the
-computational analysis.
+The experimental work — mouse model, sorting, library preparation — was carried
+out by the Immunology and Immunopathology Laboratory, Department of Molecular
+Medicine, Sapienza University of Rome. This repository covers the computational
+analysis, which was mine.
+
+With thanks to Professor Giuseppe Sciumè and Dr Mattia Laffranchi for
+supervision.
 
 ## References
 
@@ -179,4 +219,5 @@ computational analysis.
 ## Licence
 
 Code: MIT (see `LICENSE`). This does not extend to the experimental data, which
-is not included and is not covered by this licence.
+is not included here, or to the figures, which show unpublished results from
+Professor Sciumè's laboratory.
